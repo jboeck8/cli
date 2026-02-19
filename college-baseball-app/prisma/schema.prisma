@@ -1,0 +1,356 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Conferences & Teams ───────────────────────────────────────────
+
+model Conference {
+  id           String   @id @default(cuid())
+  name         String   @unique
+  abbreviation String   @unique
+  division     String   @default("D1") // D1, D2, D3
+  logoUrl      String?
+  espnId       String?  @unique
+  ncaaId       String?  @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  teams     Team[]
+  standings ConferenceStanding[]
+}
+
+model Team {
+  id             String   @id @default(cuid())
+  name           String
+  mascot         String?
+  abbreviation   String?
+  city           String?
+  state          String?
+  logoUrl        String?
+  primaryColor   String?
+  secondaryColor String?
+  venueName      String?
+  espnId         String?  @unique
+  ncaaId         String?  @unique
+  conferenceId   String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  conference     Conference          @relation(fields: [conferenceId], references: [id])
+  players        Player[]
+  homeGames      Game[]              @relation("HomeTeam")
+  awayGames      Game[]              @relation("AwayTeam")
+  standings      ConferenceStanding[]
+  seasonStats    TeamSeasonStats[]
+  rankings       RankingEntry[]
+
+  @@unique([name, conferenceId])
+}
+
+model Player {
+  id           String   @id @default(cuid())
+  firstName    String
+  lastName     String
+  number       Int?
+  position     String
+  year         String?  // Fr, So, Jr, Sr, Gr
+  height       String?
+  weight       Int?
+  bats         String?  // L, R, S
+  throws       String?  // L, R
+  hometown     String?
+  highSchool   String?
+  imageUrl     String?
+  espnId       String?  @unique
+  ncaaId       String?  @unique
+  teamId       String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  team          Team            @relation(fields: [teamId], references: [id])
+  battingStats  BattingStats[]
+  pitchingStats PitchingStats[]
+  fieldingStats FieldingStats[]
+  gameAtBats    GamePlayerBatting[]
+  gamePitching  GamePlayerPitching[]
+}
+
+// ─── Games & Box Scores ────────────────────────────────────────────
+
+model Game {
+  id              String   @id @default(cuid())
+  espnId          String?  @unique
+  ncaaId          String?  @unique
+  date            DateTime
+  status          String   @default("scheduled") // scheduled, in_progress, final, postponed, cancelled
+  inning          Int?
+  inningHalf      String?  // top, bottom
+  homeTeamId      String
+  awayTeamId      String
+  homeScore       Int      @default(0)
+  awayScore       Int      @default(0)
+  venue           String?
+  isConferenceGame Boolean @default(false)
+  isPostseason    Boolean  @default(false)
+  postseasonRound String?  // regional, super_regional, cws, cws_finals
+  attendance      Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  homeTeam        Team   @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  awayTeam        Team   @relation("AwayTeam", fields: [awayTeamId], references: [id])
+  lineScore       LineScore[]
+  playerBatting   GamePlayerBatting[]
+  playerPitching  GamePlayerPitching[]
+
+  @@index([date])
+  @@index([status])
+}
+
+model LineScore {
+  id       String @id @default(cuid())
+  gameId   String
+  teamId   String
+  inning   Int
+  runs     Int    @default(0)
+
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, teamId, inning])
+}
+
+model GamePlayerBatting {
+  id       String @id @default(cuid())
+  gameId   String
+  playerId String
+  order    Int?   // batting order position
+  ab       Int    @default(0) // at bats
+  r        Int    @default(0) // runs
+  h        Int    @default(0) // hits
+  rbi      Int    @default(0) // runs batted in
+  bb       Int    @default(0) // walks
+  so       Int    @default(0) // strikeouts
+  hr       Int    @default(0) // home runs
+  doubles  Int    @default(0)
+  triples  Int    @default(0)
+  sb       Int    @default(0) // stolen bases
+  cs       Int    @default(0) // caught stealing
+  hbp      Int    @default(0) // hit by pitch
+  sf       Int    @default(0) // sacrifice flies
+  sh       Int    @default(0) // sacrifice hits (bunts)
+
+  game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@unique([gameId, playerId])
+}
+
+model GamePlayerPitching {
+  id       String @id @default(cuid())
+  gameId   String
+  playerId String
+  ip       Float  @default(0) // innings pitched
+  h        Int    @default(0) // hits allowed
+  r        Int    @default(0) // runs
+  er       Int    @default(0) // earned runs
+  bb       Int    @default(0) // walks
+  so       Int    @default(0) // strikeouts
+  hr       Int    @default(0) // home runs allowed
+  pitches  Int    @default(0) // pitch count
+  strikes  Int    @default(0)
+  win      Boolean @default(false)
+  loss     Boolean @default(false)
+  save     Boolean @default(false)
+  hold     Boolean @default(false)
+
+  game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@unique([gameId, playerId])
+}
+
+// ─── Season Statistics ─────────────────────────────────────────────
+
+model BattingStats {
+  id       String @id @default(cuid())
+  playerId String
+  season   Int    // e.g. 2026
+  gp       Int    @default(0) // games played
+  gs       Int    @default(0) // games started
+  ab       Int    @default(0)
+  r        Int    @default(0)
+  h        Int    @default(0)
+  doubles  Int    @default(0)
+  triples  Int    @default(0)
+  hr       Int    @default(0)
+  rbi      Int    @default(0)
+  bb       Int    @default(0)
+  so       Int    @default(0)
+  sb       Int    @default(0)
+  cs       Int    @default(0)
+  hbp      Int    @default(0)
+  sf       Int    @default(0)
+  sh       Int    @default(0)
+  tb       Int    @default(0) // total bases
+  obp      Float  @default(0) // on-base percentage
+  slg      Float  @default(0) // slugging percentage
+  ops      Float  @default(0) // OBP + SLG
+  avg      Float  @default(0) // batting average
+
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@unique([playerId, season])
+}
+
+model PitchingStats {
+  id       String @id @default(cuid())
+  playerId String
+  season   Int
+  gp       Int    @default(0)
+  gs       Int    @default(0)
+  w        Int    @default(0) // wins
+  l        Int    @default(0) // losses
+  sv       Int    @default(0) // saves
+  cg       Int    @default(0) // complete games
+  sho      Int    @default(0) // shutouts
+  ip       Float  @default(0) // innings pitched
+  h        Int    @default(0)
+  r        Int    @default(0)
+  er       Int    @default(0)
+  bb       Int    @default(0)
+  so       Int    @default(0)
+  hr       Int    @default(0)
+  era      Float  @default(0)
+  whip     Float  @default(0)
+  kPer9    Float  @default(0) // K/9
+  bbPer9   Float  @default(0) // BB/9
+  hPer9    Float  @default(0) // H/9
+  kPerBb   Float  @default(0) // K/BB
+
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@unique([playerId, season])
+}
+
+model FieldingStats {
+  id       String @id @default(cuid())
+  playerId String
+  season   Int
+  position String
+  gp       Int    @default(0)
+  gs       Int    @default(0)
+  tc       Int    @default(0) // total chances
+  po       Int    @default(0) // putouts
+  a        Int    @default(0) // assists
+  e        Int    @default(0) // errors
+  dp       Int    @default(0) // double plays
+  fpct     Float  @default(0) // fielding percentage
+  pb       Int    @default(0) // passed balls (catchers)
+  sb       Int    @default(0) // stolen bases allowed (catchers)
+  cs       Int    @default(0) // caught stealing (catchers)
+
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@unique([playerId, season, position])
+}
+
+model TeamSeasonStats {
+  id            String @id @default(cuid())
+  teamId        String
+  season        Int
+  wins          Int    @default(0)
+  losses        Int    @default(0)
+  confWins      Int    @default(0)
+  confLosses    Int    @default(0)
+  homeWins      Int    @default(0)
+  homeLosses    Int    @default(0)
+  awayWins      Int    @default(0)
+  awayLosses    Int    @default(0)
+  runsScored    Int    @default(0)
+  runsAllowed   Int    @default(0)
+  streak        Int    @default(0) // positive = win streak, negative = loss streak
+  last10Wins    Int    @default(0)
+  last10Losses  Int    @default(0)
+  rpiRanking    Int?
+  sosRanking    Int?   // strength of schedule
+
+  team Team @relation(fields: [teamId], references: [id])
+
+  @@unique([teamId, season])
+}
+
+// ─── Standings ─────────────────────────────────────────────────────
+
+model ConferenceStanding {
+  id            String @id @default(cuid())
+  conferenceId  String
+  teamId        String
+  season        Int
+  confWins      Int    @default(0)
+  confLosses    Int    @default(0)
+  overallWins   Int    @default(0)
+  overallLosses Int    @default(0)
+  confPct       Float  @default(0)
+  overallPct    Float  @default(0)
+  gamesBack     Float  @default(0)
+  divisionName  String? // some conferences have divisions
+  confRank      Int?
+  streak        Int    @default(0)
+
+  conference Conference @relation(fields: [conferenceId], references: [id])
+  team       Team       @relation(fields: [teamId], references: [id])
+
+  @@unique([conferenceId, teamId, season])
+}
+
+// ─── Rankings ──────────────────────────────────────────────────────
+
+model Ranking {
+  id        String   @id @default(cuid())
+  name      String   // "DiamondBack Power Rankings", "AP Poll", "Coaches Poll"
+  type      String   // "custom", "official"
+  week      Int
+  season    Int
+  createdAt DateTime @default(now())
+
+  entries RankingEntry[]
+
+  @@unique([name, week, season])
+}
+
+model RankingEntry {
+  id             String @id @default(cuid())
+  rankingId      String
+  teamId         String
+  rank           Int
+  previousRank   Int?
+  points         Float  @default(0) // composite score from ranking algorithm
+  record         String? // "30-5"
+  strengthOfSchedule Float @default(0)
+  qualityWins    Int    @default(0)
+  rpiScore       Float  @default(0)
+
+  ranking Ranking @relation(fields: [rankingId], references: [id], onDelete: Cascade)
+  team    Team    @relation(fields: [teamId], references: [id])
+
+  @@unique([rankingId, teamId])
+  @@unique([rankingId, rank])
+}
+
+// ─── Data Sync ─────────────────────────────────────────────────────
+
+model DataSyncLog {
+  id        String   @id @default(cuid())
+  source    String   // "espn", "ncaa", "manual"
+  type      String   // "scores", "stats", "standings", "roster"
+  status    String   // "success", "error", "partial"
+  message   String?
+  count     Int      @default(0) // records processed
+  duration  Int      @default(0) // ms
+  createdAt DateTime @default(now())
+}
