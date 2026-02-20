@@ -1,24 +1,8 @@
 import type { Metadata } from "next";
-import { Inter, Oswald, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { QueryProvider } from "@/components/layout/QueryProvider";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-body",
-});
-
-const oswald = Oswald({
-  subsets: ["latin"],
-  variable: "--font-display",
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-});
 
 export const metadata: Metadata = {
   title: "College Baseball Hub - Live Scores, Stats & Rankings",
@@ -41,16 +25,10 @@ export const metadata: Metadata = {
     type: "website",
   },
   manifest: "/manifest.json",
-  themeColor: "#1e40af",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
     title: "College Baseball Hub",
-  },
-  viewport: {
-    width: "device-width",
-    initialScale: 1,
-    maximumScale: 5,
   },
 };
 
@@ -60,11 +38,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${oswald.variable} ${jetbrains.variable}`}
-    >
-      <body className="min-h-screen flex flex-col font-body antialiased">
+    <html lang="en">
+      <body className="min-h-screen flex flex-col antialiased font-sans">
         <QueryProvider>
           <Header />
           <main className="flex-1">{children}</main>
