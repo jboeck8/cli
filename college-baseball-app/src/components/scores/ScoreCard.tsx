@@ -18,77 +18,79 @@ export function ScoreCard({ game }: ScoreCardProps) {
   const isScheduled = game.status === "scheduled";
 
   return (
-    <Link href={`/games/${game.id}`}>
-      <Card hover className="overflow-hidden">
-        {/* Status bar */}
-        <div
-          className={cn(
-            "px-3 py-1.5 flex items-center justify-between text-xs",
-            isLive && "bg-red-50 dark:bg-red-900/20",
-            isFinal && "bg-gray-50 dark:bg-gray-800/50",
-            isScheduled && "bg-blue-50 dark:bg-blue-900/10"
+    <Card hover className="overflow-hidden">
+      {/* Status bar */}
+      <div
+        className={cn(
+          "px-3 py-1.5 flex items-center justify-between text-xs",
+          isLive && "bg-red-50 dark:bg-red-900/20",
+          isFinal && "bg-gray-50 dark:bg-gray-800/50",
+          isScheduled && "bg-blue-50 dark:bg-blue-900/10"
+        )}
+      >
+        <Link href={`/games/${game.id}`} className="flex items-center gap-2">
+          {isLive && (
+            <Badge variant="live" pulse>
+              LIVE
+            </Badge>
           )}
-        >
-          <div className="flex items-center gap-2">
-            {isLive && (
-              <Badge variant="live" pulse>
-                LIVE
-              </Badge>
-            )}
-            {isFinal && <Badge variant="final">FINAL</Badge>}
-            {isScheduled && (
-              <Badge variant="scheduled">{formatGameTime(game.date)}</Badge>
-            )}
-            {game.status === "postponed" && (
-              <Badge variant="postponed">PPD</Badge>
-            )}
-            {isLive && game.inning && game.inningHalf && (
-              <span className="font-semibold text-red-600 dark:text-red-400">
-                {getInningDisplay(game.inning, game.inningHalf)}
-              </span>
-            )}
-          </div>
-          {game.venue && (
-            <span className="text-gray-400 dark:text-gray-500 truncate max-w-[150px]">
-              {game.venue}
+          {isFinal && <Badge variant="final">FINAL</Badge>}
+          {isScheduled && (
+            <Badge variant="scheduled">{formatGameTime(game.date)}</Badge>
+          )}
+          {game.status === "postponed" && (
+            <Badge variant="postponed">PPD</Badge>
+          )}
+          {isLive && game.inning && game.inningHalf && (
+            <span className="font-semibold text-red-600 dark:text-red-400">
+              {getInningDisplay(game.inning, game.inningHalf)}
             </span>
           )}
-        </div>
+        </Link>
+        {game.venue && (
+          <span className="text-gray-400 dark:text-gray-500 truncate max-w-[150px]">
+            {game.venue}
+          </span>
+        )}
+      </div>
 
-        {/* Teams & Scores */}
-        <div className="px-3 py-2">
-          {/* Away Team */}
-          <TeamRow
-            name={game.awayTeam.name}
-            abbreviation={game.awayTeam.abbreviation}
-            logo={game.awayTeam.logo}
-            color={game.awayTeam.color}
-            score={game.awayTeam.score}
-            record={game.awayTeam.record}
-            lineScore={game.awayTeam.lineScore}
-            isWinner={isFinal && game.awayTeam.score > game.homeTeam.score}
-            showScore={!isScheduled}
-          />
+      {/* Teams & Scores */}
+      <div className="px-3 py-2">
+        {/* Away Team */}
+        <TeamRow
+          teamId={game.awayTeam.id}
+          name={game.awayTeam.name}
+          abbreviation={game.awayTeam.abbreviation}
+          logo={game.awayTeam.logo}
+          color={game.awayTeam.color}
+          score={game.awayTeam.score}
+          record={game.awayTeam.record}
+          isWinner={isFinal && game.awayTeam.score > game.homeTeam.score}
+          showScore={!isScheduled}
+          gameId={game.id}
+        />
 
-          {/* Divider */}
-          <div className="border-t border-gray-100 dark:border-gray-800 my-1" />
+        {/* Divider */}
+        <div className="border-t border-gray-100 dark:border-gray-800 my-1" />
 
-          {/* Home Team */}
-          <TeamRow
-            name={game.homeTeam.name}
-            abbreviation={game.homeTeam.abbreviation}
-            logo={game.homeTeam.logo}
-            color={game.homeTeam.color}
-            score={game.homeTeam.score}
-            record={game.homeTeam.record}
-            lineScore={game.homeTeam.lineScore}
-            isWinner={isFinal && game.homeTeam.score > game.awayTeam.score}
-            showScore={!isScheduled}
-          />
-        </div>
+        {/* Home Team */}
+        <TeamRow
+          teamId={game.homeTeam.id}
+          name={game.homeTeam.name}
+          abbreviation={game.homeTeam.abbreviation}
+          logo={game.homeTeam.logo}
+          color={game.homeTeam.color}
+          score={game.homeTeam.score}
+          record={game.homeTeam.record}
+          isWinner={isFinal && game.homeTeam.score > game.awayTeam.score}
+          showScore={!isScheduled}
+          gameId={game.id}
+        />
+      </div>
 
-        {/* Live game situation */}
-        {isLive && game.situation && (
+      {/* Live game situation */}
+      {isLive && game.situation && (
+        <Link href={`/games/${game.id}`}>
           <div className="px-3 py-2 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-800">
             <div className="flex items-center gap-3">
               <DiamondGraphic
@@ -111,6 +113,16 @@ export function ScoreCard({ game }: ScoreCardProps) {
                       </span>
                     )}
                 </div>
+                {game.situation.batter && (
+                  <p className="text-xs font-medium mt-0.5">
+                    <span className="text-gray-500">AB: </span>{game.situation.batter}
+                  </p>
+                )}
+                {game.situation.pitcher && (
+                  <p className="text-xs mt-0.5">
+                    <span className="text-gray-500">P: </span>{game.situation.pitcher}
+                  </p>
+                )}
                 {game.situation.lastPlay && (
                   <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
                     {game.situation.lastPlay}
@@ -119,12 +131,14 @@ export function ScoreCard({ game }: ScoreCardProps) {
               </div>
             </div>
           </div>
-        )}
+        </Link>
+      )}
 
-        {/* Line score (for final/in-progress games with data) */}
-        {!isScheduled &&
-          (game.awayTeam.lineScore.length > 0 ||
-            game.homeTeam.lineScore.length > 0) && (
+      {/* Line score (for final/in-progress games with data) */}
+      {!isScheduled &&
+        (game.awayTeam.lineScore.length > 0 ||
+          game.homeTeam.lineScore.length > 0) && (
+          <Link href={`/games/${game.id}`}>
             <div className="px-3 py-2 border-t border-gray-100 dark:border-gray-800 overflow-x-auto">
               <LineScoreTable
                 awayAbbr={game.awayTeam.abbreviation}
@@ -135,56 +149,66 @@ export function ScoreCard({ game }: ScoreCardProps) {
                 homeTotal={game.homeTeam.score}
               />
             </div>
-          )}
-      </Card>
-    </Link>
+          </Link>
+        )}
+    </Card>
   );
 }
 
-// ─── Sub-components ────────────────────────────────────────────────
-
 function TeamRow({
+  teamId,
   name,
   abbreviation,
   logo,
   color,
   score,
   record,
-  lineScore,
   isWinner,
   showScore,
+  gameId,
 }: {
+  teamId: string;
   name: string;
   abbreviation: string;
   logo?: string;
   color?: string;
   score: number;
   record?: string;
-  lineScore: number[];
   isWinner: boolean;
   showScore: boolean;
+  gameId: string;
 }) {
   return (
     <div className="flex items-center gap-2 py-1">
-      {/* Team logo/color */}
-      <div
-        className="w-6 h-6 rounded-full flex-shrink-0 flex items-center justify-center text-[9px] font-bold text-white"
-        style={{ backgroundColor: color || "#6b7280" }}
+      {/* Team logo - clickable to team page */}
+      <Link
+        href={`/teams/${teamId}`}
+        className="flex-shrink-0 hover:scale-110 transition"
+        onClick={(e) => e.stopPropagation()}
       >
-        {logo ? (
-          <img
-            src={logo}
-            alt={name}
-            className="w-6 h-6 object-contain"
-            loading="lazy"
-          />
-        ) : (
-          abbreviation.slice(0, 2)
-        )}
-      </div>
+        <div
+          className="w-6 h-6 rounded-full flex items-center justify-center text-[9px] font-bold text-white"
+          style={{ backgroundColor: color || "#6b7280" }}
+        >
+          {logo ? (
+            <img
+              src={logo}
+              alt={name}
+              className="w-6 h-6 object-contain"
+              loading="lazy"
+            />
+          ) : (
+            abbreviation.slice(0, 2)
+          )}
+        </div>
+      </Link>
 
-      {/* Team name */}
-      <div className="flex-1 min-w-0">
+      {/* Team name - clickable to team page */}
+      <Link
+        href={`/teams/${teamId}`}
+        className="flex-1 min-w-0 hover:text-brand-500 transition"
+        onClick={(e) => e.stopPropagation()}
+      >
         <span
           className={cn(
             "text-sm truncate block",
@@ -199,20 +223,22 @@ function TeamRow({
             ({record})
           </span>
         )}
-      </div>
+      </Link>
 
-      {/* Score */}
+      {/* Score - links to game */}
       {showScore && (
-        <span
-          className={cn(
-            "text-lg tabular-nums min-w-[28px] text-right",
-            isWinner
-              ? "font-bold text-gray-900 dark:text-white"
-              : "font-medium text-gray-400 dark:text-gray-500"
-          )}
-        >
-          {score}
-        </span>
+        <Link href={`/games/${gameId}`}>
+          <span
+            className={cn(
+              "text-lg tabular-nums min-w-[28px] text-right",
+              isWinner
+                ? "font-bold text-gray-900 dark:text-white"
+                : "font-medium text-gray-400 dark:text-gray-500"
+            )}
+          >
+            {score}
+          </span>
+        </Link>
       )}
     </div>
   );

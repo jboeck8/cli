@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fetchGameSummary } from "@/lib/api/espn";
+import { fetchGameDetail } from "@/lib/api/espn";
 
 export const dynamic = "force-dynamic";
 
@@ -15,9 +15,9 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const summary = await fetchGameSummary(gameId);
+    const detail = await fetchGameDetail(gameId);
 
-    return NextResponse.json({ data: summary });
+    return NextResponse.json({ data: detail });
   } catch (error) {
     console.error("Error fetching game:", error);
     return NextResponse.json(

@@ -23,11 +23,13 @@ export default function RankingsPage() {
   const { data: custom, isLoading: customLoading } = useQuery({
     queryKey: ["rankings-custom"],
     queryFn: fetchCustomRankings,
+    refetchInterval: 600000,
   });
 
   const { data: official, isLoading: officialLoading } = useQuery({
     queryKey: ["rankings-official"],
     queryFn: fetchOfficialRankings,
+    refetchInterval: 600000,
   });
 
   return (
@@ -37,29 +39,107 @@ export default function RankingsPage() {
           Rankings
         </h1>
         <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">
-          Custom power rankings and official polls
+          Official polls and custom power rankings — updated automatically
         </p>
       </div>
 
       <Tabs
         tabs={[
-          { id: "custom", label: "DiamondBack Power Rankings" },
           { id: "official", label: "Official Polls" },
+          { id: "custom", label: "DiamondBack Power Rankings" },
           { id: "methodology", label: "Methodology" },
         ]}
       >
         {(tab) => {
-          if (tab === "custom") {
-            if (customLoading) return <LoadingSpinner />;
-            return <CustomRankingsTable data={custom} />;
-          }
           if (tab === "official") {
             if (officialLoading) return <LoadingSpinner />;
             return <OfficialRankingsView data={official} />;
           }
+          if (tab === "custom") {
+            if (customLoading) return <LoadingSpinner />;
+            return <CustomRankingsTable data={custom} />;
+          }
           return <Methodology />;
         }}
       </Tabs>
+    </div>
+  );
+}
+
+function OfficialRankingsView({ data }: { data: any }) {
+  const polls = data?.polls || [];
+
+  if (polls.length === 0) {
+    return (
+      <Card>
+        <CardContent className="text-center py-12">
+          <p className="text-gray-500 font-medium">Official poll data loading</p>
+          <p className="text-sm text-gray-400 mt-1">
+            Polls update weekly once the season is underway. Check back after the first week of games.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {polls.map((poll: any) => (
+        <Card key={poll.name}>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-lg font-bold uppercase tracking-wide">
+                {poll.name}
+              </h2>
+              <Badge variant="new">Official</Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="p-0 overflow-x-auto">
+            <table className="stat-table">
+              <thead>
+                <tr>
+                  <th className="w-10 text-center">Rank</th>
+                  <th className="w-10 text-center">Trend</th>
+                  <th>Team</th>
+                  <th className="text-center">Record</th>
+                  {poll.ranks?.[0]?.points !== undefined && (
+                    <th className="text-center">Points</th>
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {(poll.ranks || []).map((rank: any) => (
+                  <tr key={rank.team?.id || rank.current}>
+                    <td className="text-center">
+                      <span className="font-display text-lg font-bold text-brand-500">
+                        {rank.current}
+                      </span>
+                    </td>
+                    <td className="text-center">
+                      <TrendBadge trend={rank.trend} change={rank.change} />
+                    </td>
+                    <td>
+                      <Link
+                        href={`/teams/${rank.team?.id}`}
+                        className="flex items-center gap-2 hover:text-brand-500 transition"
+                      >
+                        {rank.team?.logo && (
+                          <img src={rank.team.logo} alt="" className="w-6 h-6 object-contain" loading="lazy" />
+                        )}
+                        <span className="font-semibold">{rank.team?.name}</span>
+                      </Link>
+                    </td>
+                    <td className="text-center tabular-nums font-medium">{rank.record || "—"}</td>
+                    {rank.points !== undefined && (
+                      <td className="text-center tabular-nums text-gray-500">{rank.points}</td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
+      ))}
     </div>
   );
 }
@@ -101,50 +181,24 @@ function CustomRankingsTable({ data }: { data: any }) {
               {rankings.map((team: any) => (
                 <tr key={team.team.id}>
                   <td className="text-center">
-                    <span className="font-display text-lg font-bold text-brand-500">
-                      {team.rank}
-                    </span>
+                    <span className="font-display text-lg font-bold text-brand-500">{team.rank}</span>
                   </td>
                   <td className="text-center">
                     <TrendBadge trend={team.trend} change={team.change} />
                   </td>
                   <td>
-                    <Link
-                      href={`/teams/${team.team.id}`}
-                      className="flex items-center gap-2 hover:text-brand-500 transition"
-                    >
-                      {team.team.logo && (
-                        <img
-                          src={team.team.logo}
-                          alt=""
-                          className="w-6 h-6 object-contain"
-                          loading="lazy"
-                        />
-                      )}
+                    <Link href={`/teams/${team.team.id}`} className="flex items-center gap-2 hover:text-brand-500 transition">
+                      {team.team.logo && <img src={team.team.logo} alt="" className="w-6 h-6 object-contain" loading="lazy" />}
                       <span className="font-semibold">{team.team.name}</span>
                     </Link>
                   </td>
-                  <td className="text-center tabular-nums font-medium">
-                    {team.record}
-                  </td>
-                  <td className="text-center text-xs text-gray-500">
-                    {team.team.conference}
-                  </td>
-                  <td className="text-center tabular-nums font-bold text-brand-500">
-                    {team.points}
-                  </td>
-                  <td className="text-center tabular-nums hidden md:table-cell">
-                    {(team.breakdown?.winPctScore * 100)?.toFixed(1) || "-"}
-                  </td>
-                  <td className="text-center tabular-nums hidden md:table-cell">
-                    {(team.breakdown?.sosScore * 100)?.toFixed(1) || "-"}
-                  </td>
-                  <td className="text-center tabular-nums hidden lg:table-cell">
-                    {(team.breakdown?.rpiScore * 100)?.toFixed(1) || "-"}
-                  </td>
-                  <td className="text-center tabular-nums hidden lg:table-cell">
-                    {(team.breakdown?.qualityWinScore * 100)?.toFixed(1) || "-"}
-                  </td>
+                  <td className="text-center tabular-nums font-medium">{team.record}</td>
+                  <td className="text-center text-xs text-gray-500">{team.team.conference}</td>
+                  <td className="text-center tabular-nums font-bold text-brand-500">{team.points}</td>
+                  <td className="text-center tabular-nums hidden md:table-cell">{(team.breakdown?.winPctScore * 100)?.toFixed(1) || "-"}</td>
+                  <td className="text-center tabular-nums hidden md:table-cell">{(team.breakdown?.sosScore * 100)?.toFixed(1) || "-"}</td>
+                  <td className="text-center tabular-nums hidden lg:table-cell">{(team.breakdown?.rpiScore * 100)?.toFixed(1) || "-"}</td>
+                  <td className="text-center tabular-nums hidden lg:table-cell">{(team.breakdown?.qualityWinScore * 100)?.toFixed(1) || "-"}</td>
                 </tr>
               ))}
             </tbody>
@@ -154,34 +208,10 @@ function CustomRankingsTable({ data }: { data: any }) {
 
       {rankings.length === 0 && (
         <div className="text-center py-12 text-gray-500">
-          Rankings will be available once the season starts and enough games have been played.
+          Rankings will be available once enough games have been played.
         </div>
       )}
     </div>
-  );
-}
-
-function OfficialRankingsView({ data }: { data: any }) {
-  return (
-    <Card>
-      <CardHeader>
-        <h2 className="font-display text-lg font-bold uppercase tracking-wide">
-          Official NCAA Polls
-        </h2>
-      </CardHeader>
-      <CardContent>
-        {data ? (
-          <pre className="text-sm whitespace-pre-wrap text-gray-600 dark:text-gray-400">
-            {JSON.stringify(data, null, 2)}
-          </pre>
-        ) : (
-          <p className="text-gray-500 text-sm">
-            Official poll data will be available once the season polling begins.
-            Check back after the first full week of the season.
-          </p>
-        )}
-      </CardContent>
-    </Card>
   );
 }
 
@@ -207,49 +237,20 @@ function Methodology() {
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-gray-600 dark:text-gray-400">
-            Our custom ranking system uses a weighted composite score based on 8
-            factors. Each factor is normalized to a 0-1 scale, then multiplied by
-            its weight. The final composite score determines the ranking.
+            Our custom ranking system uses a weighted composite score based on 8 factors. Each factor is normalized to a 0-1 scale, then multiplied by its weight.
           </p>
-
           <div className="space-y-3">
             {weights.map((w) => (
-              <div
-                key={w.name}
-                className="flex gap-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg"
-              >
+              <div key={w.name} className="flex gap-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
                 <div className="min-w-[48px] text-right">
-                  <span
-                    className={`font-display text-lg font-bold ${
-                      w.weight.startsWith("-")
-                        ? "text-red-500"
-                        : "text-brand-500"
-                    }`}
-                  >
-                    {w.weight}
-                  </span>
+                  <span className={`font-display text-lg font-bold ${w.weight.startsWith("-") ? "text-red-500" : "text-brand-500"}`}>{w.weight}</span>
                 </div>
                 <div>
                   <div className="font-semibold text-sm">{w.name}</div>
-                  <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                    {w.description}
-                  </div>
+                  <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{w.description}</div>
                 </div>
               </div>
             ))}
-          </div>
-
-          <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-800">
-            <h3 className="font-semibold text-sm text-brand-500 mb-1">
-              About RPI Calculation
-            </h3>
-            <p className="text-xs text-gray-600 dark:text-gray-400">
-              <strong>RPI = (WP x 0.25) + (OWP x 0.50) + (OOWP x 0.25)</strong>
-              <br />
-              WP = Team winning percentage, OWP = Opponents&apos; winning
-              percentage, OOWP = Opponents&apos; opponents&apos; winning percentage.
-              The NCAA uses RPI as a primary tool for tournament selection.
-            </p>
           </div>
         </CardContent>
       </Card>
@@ -258,11 +259,8 @@ function Methodology() {
 }
 
 function TrendBadge({ trend, change }: { trend: string; change: number }) {
-  if (trend === "up")
-    return <Badge variant="up">&#9650; {change}</Badge>;
-  if (trend === "down")
-    return <Badge variant="down">&#9660; {Math.abs(change)}</Badge>;
-  if (trend === "new")
-    return <Badge variant="new">NEW</Badge>;
-  return <Badge variant="same">—</Badge>;
+  if (trend === "up") return <Badge variant="up">&#9650; {change}</Badge>;
+  if (trend === "down") return <Badge variant="down">&#9660; {Math.abs(change)}</Badge>;
+  if (trend === "new") return <Badge variant="new">NEW</Badge>;
+  return <Badge variant="same">&mdash;</Badge>;
 }

@@ -3,23 +3,21 @@ import { fetchRankings, fetchTeams } from "@/lib/api/espn";
 import { calculateRankings, type TeamRankingInput } from "@/lib/rankings/algorithm";
 
 export const dynamic = "force-dynamic";
-export const revalidate = 600; // 10 minutes
+export const revalidate = 600;
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const type = searchParams.get("type") || "custom"; // "custom" or "official"
+    const type = searchParams.get("type") || "custom";
 
     if (type === "official") {
-      // Return official polls (AP, Coaches)
-      const rankings = await fetchRankings();
-      return NextResponse.json({ data: rankings });
+      const polls = await fetchRankings();
+      return NextResponse.json({ data: { polls } });
     }
 
     // Custom DiamondBack Power Rankings
     const teams = await fetchTeams();
 
-    // Build ranking inputs from available data
     const rankingInputs: TeamRankingInput[] = teams.map((team) => {
       const overallRecord = team.record?.items?.[0]?.summary || "0-0";
       const [wins, losses] = overallRecord.split("-").map(Number);
@@ -27,7 +25,6 @@ export async function GET(request: NextRequest) {
       const [confWins, confLosses] = confRecord.split("-").map(Number);
       const totalGames = wins + losses;
 
-      // Estimate home/away splits (roughly 60/40 split is common)
       const estHomeGames = Math.round(totalGames * 0.55);
       const estAwayGames = totalGames - estHomeGames;
       const winPct = totalGames > 0 ? wins / totalGames : 0;
@@ -46,7 +43,7 @@ export async function GET(request: NextRequest) {
         awayLosses: estAwayGames - Math.round(estAwayGames * Math.max(0, winPct * 0.9)),
         neutralWins: 0,
         neutralLosses: 0,
-        runsScored: Math.round((wins * 7 + losses * 3) * 1.1), // rough estimate
+        runsScored: Math.round((wins * 7 + losses * 3) * 1.1),
         runsAllowed: Math.round((wins * 3 + losses * 7) * 0.9),
         last10Wins: Math.min(10, Math.round(winPct * 10)),
         last10Losses: 10 - Math.min(10, Math.round(winPct * 10)),
@@ -58,13 +55,12 @@ export async function GET(request: NextRequest) {
       };
     });
 
-    // Filter to teams with at least some games played
     const activeTeams = rankingInputs.filter((t) => t.wins + t.losses > 0);
     const results = calculateRankings(activeTeams);
 
-    // Return top 25
     const top25 = results.slice(0, 25).map((r) => {
       const team = teams.find((t) => t.id === r.teamId);
+      const input = rankingInputs.find((t) => t.teamId === r.teamId);
       return {
         rank: r.rank,
         previousRank: r.previousRank,
@@ -74,9 +70,7 @@ export async function GET(request: NextRequest) {
           logo: team?.logos?.[0]?.href,
           conference: r.conference,
         },
-        record: `${
-          rankingInputs.find((t) => t.teamId === r.teamId)?.wins || 0
-        }-${rankingInputs.find((t) => t.teamId === r.teamId)?.losses || 0}`,
+        record: `${input?.wins || 0}-${input?.losses || 0}`,
         points: Math.round(r.compositeScore * 10) / 10,
         compositeScore: r.compositeScore,
         breakdown: r.breakdown,
