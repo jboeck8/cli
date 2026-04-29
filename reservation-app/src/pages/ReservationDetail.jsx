@@ -77,7 +77,7 @@ export default function ReservationDetail() {
           <p className="text-slate-500">This reservation does not exist or has been removed.</p>
           <button
             onClick={() => navigate('/reservations')}
-            className="mt-4 inline-flex items-center gap-2 px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-lg transition-colors"
+            className="mt-4 inline-flex items-center gap-2 px-4 py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-lg transition-colors"
           >
             Back to Reservations
           </button>
@@ -158,8 +158,8 @@ export default function ReservationDetail() {
           </div>
 
           <div className="flex items-start gap-3">
-            <div className="mt-0.5 p-2 rounded-lg bg-amber-50">
-              <CalendarDays className="w-4 h-4 text-amber-600" />
+            <div className="mt-0.5 p-2 rounded-lg bg-orange-50">
+              <CalendarDays className="w-4 h-4 text-orange-600" />
             </div>
             <div>
               <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Date</p>
@@ -294,7 +294,7 @@ export default function ReservationDetail() {
           {!isTerminal && (
             <button
               onClick={() => navigate(`/reservations/edit/${reservation.id}`)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-amber-500 hover:bg-amber-600 rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-orange-500 hover:bg-orange-600 rounded-lg transition-colors"
             >
               <Edit className="w-4 h-4" />
               Edit Reservation

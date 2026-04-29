@@ -158,8 +158,8 @@ export default function CustomerList() {
       <div className="p-6">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center">
-            <Users className="w-5 h-5 text-amber-600" />
+          <div className="w-10 h-10 rounded-lg bg-orange-50 flex items-center justify-center">
+            <Users className="w-5 h-5 text-orange-600" />
           </div>
           <div>
             <h1 className="text-2xl font-bold text-slate-800">Customers</h1>
@@ -261,7 +261,7 @@ export default function CustomerList() {
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-sm font-semibold text-amber-700">
+                        <div className="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-sm font-semibold text-orange-700">
                           {c.firstName.charAt(0)}
                           {c.lastName.charAt(0)}
                         </div>
@@ -307,7 +307,7 @@ export default function CustomerList() {
                           onClick={() =>
                             navigate(`/customers/edit/${c.id}`)
                           }
-                          className="p-2 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
+                          className="p-2 text-slate-400 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
                           title="Edit customer"
                         >
                           <Edit className="w-4 h-4" />

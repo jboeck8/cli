@@ -19,7 +19,7 @@ import {
 
 const statusConfig = {
   confirmed: { label: 'Confirmed', className: 'bg-blue-100 text-blue-700' },
-  arrived: { label: 'Arrived', className: 'bg-amber-100 text-amber-700' },
+  arrived: { label: 'Arrived', className: 'bg-orange-100 text-orange-700' },
   seated: { label: 'Seated', className: 'bg-green-100 text-green-700' },
   completed: { label: 'Completed', className: 'bg-slate-100 text-slate-600' },
   'no-show': { label: 'No Show', className: 'bg-red-100 text-red-700' },
@@ -120,8 +120,8 @@ export default function Dashboard() {
       label: 'Waitlist',
       count: data.waitlistCount,
       icon: ClipboardList,
-      color: 'bg-amber-50 text-amber-600',
-      iconBg: 'bg-amber-100',
+      color: 'bg-orange-50 text-orange-600',
+      iconBg: 'bg-orange-100',
     },
     {
       label: 'Upcoming (7 days)',
@@ -162,7 +162,7 @@ export default function Dashboard() {
         <div className="flex flex-wrap gap-3 mb-6">
           <button
             onClick={() => navigate('/reservations')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold rounded-lg transition-colors shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold rounded-lg transition-colors shadow-sm"
           >
             <Plus className="w-4 h-4" />
             New Reservation
@@ -245,7 +245,7 @@ export default function Dashboard() {
                         <td className="px-6 py-3.5">
                           <button
                             onClick={() => navigate('/reservations')}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-amber-600 hover:text-amber-700 transition-colors"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-orange-600 hover:text-orange-700 transition-colors"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             View

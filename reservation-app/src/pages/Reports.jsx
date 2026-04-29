@@ -252,7 +252,7 @@ export default function Reports() {
                   </div>
                   <div>
                     <p className="text-sm text-gray-500">Returning Customers</p>
-                    <p className="text-2xl font-bold text-amber-600">{stats.returningCustomers}</p>
+                    <p className="text-2xl font-bold text-orange-600">{stats.returningCustomers}</p>
                   </div>
                 </div>
               </div>

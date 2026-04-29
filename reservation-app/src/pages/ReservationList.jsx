@@ -123,7 +123,7 @@ export default function ReservationList() {
         <div></div>
         <button
           onClick={() => navigate('/reservations/new')}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-lg transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-lg transition-colors"
         >
           <Plus className="w-4 h-4" />
           New Reservation
@@ -139,7 +139,7 @@ export default function ReservationList() {
               type="date"
               value={dateFilter}
               onChange={handleDateChange}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
             />
           </div>
           <div className="flex items-center gap-2 flex-1">
@@ -147,7 +147,7 @@ export default function ReservationList() {
             <select
               value={statusFilter}
               onChange={handleStatusChange}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
             >
               <option value="all">All Statuses</option>
               <option value="confirmed">Confirmed</option>
@@ -165,7 +165,7 @@ export default function ReservationList() {
               placeholder="Search by ref # or customer name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
             />
           </div>
         </div>
@@ -229,7 +229,7 @@ export default function ReservationList() {
                             <button
                               onClick={() => navigate(`/reservations/edit/${r.id}`)}
                               title="Edit"
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition-colors"
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-orange-600 hover:bg-orange-50 transition-colors"
                             >
                               <Edit className="w-4 h-4" />
                             </button>

@@ -1,5 +1,5 @@
 // localStorage-based data store for the reservation system
-const STORE_KEY = 'restaurant_reservation_system';
+const STORE_KEY = 'restaurant_reservation_system_v2';
 
 function generateId() {
   return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
@@ -27,14 +27,14 @@ function getInitialData() {
 
   return {
     restaurantProfile: {
-      name: 'La Maison',
+      name: "Gusteau's Bistro",
       address: '123 Main Street, Suite 100',
       city: 'Baton Rouge',
       state: 'LA',
       zip: '70801',
       phone: '(225) 555-0100',
-      email: 'info@lamaisonbr.com',
-      website: 'www.lamaisonbr.com',
+      email: 'info@gusteausbistro.com',
+      website: 'www.gusteausbistro.com',
       description: 'Fine French dining in the heart of Baton Rouge.',
     },
     operatingHours: {

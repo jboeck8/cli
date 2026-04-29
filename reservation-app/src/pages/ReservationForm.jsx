@@ -203,7 +203,7 @@ export default function ReservationForm() {
             <select
               value={form.customerId}
               onChange={(e) => handleChange('customerId', e.target.value)}
-              className={`w-full px-3 py-2.5 border rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 ${
+              className={`w-full px-3 py-2.5 border rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 ${
                 errors.customerId ? 'border-red-400' : 'border-slate-300'
               }`}
             >
@@ -234,7 +234,7 @@ export default function ReservationForm() {
                 min={today}
                 max={maxDate}
                 onChange={(e) => handleChange('date', e.target.value)}
-                className={`w-full px-3 py-2.5 border rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 ${
+                className={`w-full px-3 py-2.5 border rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 ${
                   errors.date ? 'border-red-400' : 'border-slate-300'
                 }`}
               />
@@ -253,7 +253,7 @@ export default function ReservationForm() {
                 value={form.time}
                 onChange={(e) => handleChange('time', e.target.value)}
                 disabled={timeSlots.length === 0}
-                className={`w-full px-3 py-2.5 border rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 disabled:bg-slate-100 disabled:text-slate-400 ${
+                className={`w-full px-3 py-2.5 border rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 disabled:bg-slate-100 disabled:text-slate-400 ${
                   errors.time ? 'border-red-400' : 'border-slate-300'
                 }`}
               >
@@ -286,7 +286,7 @@ export default function ReservationForm() {
               min={settings.minPartySize}
               max={settings.maxPartySize}
               onChange={(e) => handleChange('partySize', e.target.value)}
-              className={`w-full px-3 py-2.5 border rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 ${
+              className={`w-full px-3 py-2.5 border rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 ${
                 errors.partySize ? 'border-red-400' : 'border-slate-300'
               }`}
             />
@@ -311,7 +311,7 @@ export default function ReservationForm() {
                 <select
                   value={form.tableId}
                   onChange={(e) => handleChange('tableId', e.target.value)}
-                  className={`w-full px-3 py-2.5 border rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 ${
+                  className={`w-full px-3 py-2.5 border rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 ${
                     errors.tableId ? 'border-red-400' : 'border-slate-300'
                   }`}
                 >
@@ -350,7 +350,7 @@ export default function ReservationForm() {
               onChange={(e) => handleChange('specialRequests', e.target.value)}
               rows={3}
               placeholder="Any special requirements, dietary needs, celebrations..."
-              className="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 resize-none"
+              className="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 resize-none"
             />
           </div>
 
@@ -366,7 +366,7 @@ export default function ReservationForm() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-amber-500 hover:bg-amber-600 rounded-lg transition-colors disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-orange-500 hover:bg-orange-600 rounded-lg transition-colors disabled:opacity-60"
             >
               <Save className="w-4 h-4" />
               {isEdit ? 'Update Reservation' : 'Create Reservation'}

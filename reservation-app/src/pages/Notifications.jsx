@@ -39,8 +39,8 @@ const TYPE_CONFIG = {
   },
   modification: {
     icon: Edit3,
-    color: 'text-amber-600',
-    bg: 'bg-amber-100',
+    color: 'text-orange-600',
+    bg: 'bg-orange-100',
   },
   waitlist: {
     icon: ClipboardList,
